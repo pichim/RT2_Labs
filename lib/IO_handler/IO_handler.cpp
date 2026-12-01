@@ -6,28 +6,27 @@ IO_handler::IO_handler()
     , m_user_led(LED1, 0)
     , m_encoder_motor(PA_6, PC_7, ENCODER_MOTOR_COUNTS_PER_TURN)
     , m_encoder_pendulum(PB_6, PB_7, ENCODER_PENDULUM_COUNTS_PER_TURN)
+    , m_enable(PB_9, 0)
     , m_pwm(PB_15)
     , m_pwm_val(0.0f)
-    , m_dir(PB_14)
-    , m_enable(PB_9)
+    , m_dir(PB_14, 0)
     , m_current_sensor(PA_7)
     , m_fault(PB_8)
-    , m_rtt_do(PB_4)
+    , m_rtt_do(PB_4, 0)
+    , m_frtt_do(PB_5, 0)
 {
     // B1 is active low on NUCLEO-F446RE; use the existing 20 ms debounce.
     m_button.fall(callback(this, &IO_handler::button_pressed));
 
-    m_pwm.write(0.0f); // ensure motor is off
     m_pwm.period_us(MOTOR_PWM_PERIOD_US);
-    m_dir = 0;
-    m_enable = 0;
+    m_pwm.write(0.0f); // ensure PWM is zero after configuring the period
 }
 
 IO_handler::~IO_handler() {}
 
 void IO_handler::update()
 {
-    // Only the real-time thread samples hardware; UART reads the cached values.
+    // Only the fast real-time thread samples hardware; UART reads the cached values.
     const float current = read_current();
     const float theta1 = read_encoder_motor();
     const float theta2 = read_encoder_pendulum();
@@ -63,6 +62,8 @@ float IO_handler::read_current() { return (m_current_sensor.read() * 3.3f - 1.5f
 void IO_handler::set_dir(uint8_t d) { m_dir = d; }
 
 void IO_handler::set_enable_rtt_do(bool en) { m_rtt_do = en ? 1 : 0; }
+
+void IO_handler::set_enable_frtt_do(bool en) { m_frtt_do = en ? 1 : 0; }
 
 float IO_handler::get_current() const { return m_current.load(std::memory_order_relaxed); }
 

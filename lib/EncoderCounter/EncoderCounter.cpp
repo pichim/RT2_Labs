@@ -2,6 +2,10 @@
  * EncoderCounter.cpp
  * Copyright (c) 2018, ZHAW
  * All rights reserved.
+ *
+ *  Created on: 26.01.2018
+ *      Author: Marcel Honegger
+ *      Minor adjustments: Michael Peter
  */
 
 #include "EncoderCounter.h"
@@ -12,7 +16,8 @@
  * @param a the input pin for the channel A.
  * @param b the input pin for the channel B.
  */
-EncoderCounter::EncoderCounter(PinName a, PinName b) : TIM(nullptr)
+EncoderCounter::EncoderCounter(PinName a, PinName b)
+    : TIM(nullptr)
 {
     // Enter critical section to avoid races while reconfiguring GPIO/TIM
     core_util_critical_section_enter();
@@ -119,24 +124,23 @@ EncoderCounter::EncoderCounter(PinName a, PinName b) : TIM(nullptr)
     } else {
         // Unsupported pin combination: leave critical section and abort
         core_util_critical_section_exit();
-        MBED_ERROR(
-            MBED_MAKE_ERROR(MBED_MODULE_APPLICATION, MBED_ERROR_CODE_INVALID_ARGUMENT),
-            "EncoderCounter pinmap not found");
+        MBED_ERROR(MBED_MAKE_ERROR(MBED_MODULE_APPLICATION, MBED_ERROR_CODE_INVALID_ARGUMENT),
+                   "EncoderCounter pinmap not found");
     }
 
     MBED_ASSERT(TIM != nullptr);
 
-    // configure general purpose timer 3 or 4
+    // configure the selected timer for quadrature counting
 
-    TIM->CR1 = 0x0000;          // counter disable
-    TIM->CR2 = 0x0000;          // reset master mode selection
+    TIM->CR1 = 0x0000;                           // counter disable
+    TIM->CR2 = 0x0000;                           // reset master mode selection
     TIM->SMCR = TIM_SMCR_SMS_1 | TIM_SMCR_SMS_0; // counting on both TI1 & TI2 edges
     TIM->CCMR1 = TIM_CCMR1_CC2S_0 | TIM_CCMR1_CC1S_0;
-    TIM->CCMR2 = 0x0000;        // reset capture mode register 2
+    TIM->CCMR2 = 0x0000; // reset capture mode register 2
     TIM->CCER = TIM_CCER_CC2E | TIM_CCER_CC1E;
-    TIM->CNT = 0x0000;          // reset counter value
-    TIM->ARR = 0xFFFF;          // auto reload register
-    TIM->CR1 = TIM_CR1_CEN;     // counter enable
+    TIM->CNT = 0x0000;      // reset counter value
+    TIM->ARR = 0xFFFF;      // auto reload register
+    TIM->CR1 = TIM_CR1_CEN; // counter enable
 
     core_util_critical_section_exit();
 }
@@ -146,33 +150,21 @@ EncoderCounter::~EncoderCounter() {}
 /**
  * Resets the counter value to zero.
  */
-void EncoderCounter::reset()
-{
-    TIM->CNT = 0x0000;
-}
+void EncoderCounter::reset() { TIM->CNT = 0x0000; }
 
 /**
  * Resets the counter value to a given offset value.
  * @param offset the offset value to reset the counter to.
  */
-void EncoderCounter::reset(int16_t offset)
-{
-    TIM->CNT = -offset;
-}
+void EncoderCounter::reset(int16_t offset) { TIM->CNT = -offset; }
 
 /**
  * Reads the quadrature encoder counter value.
  * @return the quadrature encoder counter as a signed 16-bit integer value.
  */
-int16_t EncoderCounter::read()
-{
-    return static_cast<int16_t>(-TIM->CNT);
-}
+int16_t EncoderCounter::read() { return static_cast<int16_t>(-TIM->CNT); }
 
 /**
- * The empty operator is a shorthand notation of the <code>read()</code> method.
+ * The empty operator is a shorthand notation of the read() method.
  */
-EncoderCounter::operator int16_t()
-{
-    return read();
-}
+EncoderCounter::operator int16_t() { return read(); }

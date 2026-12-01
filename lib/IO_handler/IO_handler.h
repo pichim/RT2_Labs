@@ -18,6 +18,7 @@
 //  8 Strommessung Motor         PA_7  - ok
 //  9 Fehler Motor (Statusflag)  PB_8  - untested, TODO: Make use of this flag
 // 10 Real-time thread DO        PB_4  - ok
+// 11 Fast real-time thread DO   PB_5  - ok
 
 #define ENCODER_MOTOR_COUNTS_PER_TURN (4 * 4096)    // 4096 PPR encoder with x4 decoding
 #define ENCODER_PENDULUM_COUNTS_PER_TURN (4 * 1024) // 1024 PPR encoder with x4 decoding
@@ -28,7 +29,7 @@ class IO_handler
 public:
     IO_handler();
     virtual ~IO_handler();
-    void update(); // Sample hardware once in realtime_thread.
+    void update(); // Sample hardware once in fast_realtime_thread.
     float read_encoder_motor();
     float read_encoder_pendulum();
     void reset_encoders();
@@ -38,6 +39,7 @@ public:
     float read_current();
     void set_dir(uint8_t d);
     void set_enable_rtt_do(bool en);
+    void set_enable_frtt_do(bool en);
 
     // Cached telemetry; UART must not read/update the encoder counters itself.
     float get_current() const;
@@ -56,11 +58,12 @@ private:
 
     Encoder m_encoder_motor;    // Motor encoder
     Encoder m_encoder_pendulum; // Pendulum encoder
+    DigitalOut m_enable;        // Disable the bridge before constructing FastPWM.
     FastPWM m_pwm;              // PWM for motor
     float m_pwm_val;            // stored PWM value
     DigitalOut m_dir;           // Direction for motor
-    DigitalOut m_enable;        // Enable power h-bridge
     AnalogIn m_current_sensor;  // Current sensing
     DigitalIn m_fault;          // Fault status flag
     DigitalOut m_rtt_do;        // Real-time thread debug output
+    DigitalOut m_frtt_do;       // Fast real-time thread debug output
 };
