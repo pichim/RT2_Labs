@@ -17,7 +17,7 @@ private:
     enum ControlState {
         INIT,
         ARMED,
-        BALANCE,
+        RUNNING,
         LOCKED_OUT
     };
 

@@ -6,6 +6,7 @@
 
 #include "DataLogger.h"
 #include "GPA.h"
+#include "rl_actor.h"
 
 extern DataLogger myDataLogger;
 extern GPA myGPA;
@@ -33,14 +34,9 @@ realtime_thread::~realtime_thread() {}
 // this is the main loop called every Ts with high priority
 void realtime_thread::loop()
 {
-    // State feedback with current input, from matlab/inv_rot_pen_ini.m
-    // x = [theta1; shortangle(theta2-pi); omega1; omega2]
-    Matrix<float, 1, 4> K(-0.447213595f, 3.437582984f, -0.155543856f, 0.303057827f);
-    Matrix<float, 4, 1> x(0.0f, 0.0f, 0.0f, 0.0f);
-    const float V = -0.447213595f;
-    const float i_max = 0.5f;
-    const float phi2_enable = 10.0f * (M_PIf / 180.0f);  // capture angle [rad]
-    const float phi2_disable = 30.0f * (M_PIf / 180.0f); // lockout angle [rad]
+    const float i_max = 1.0f;
+    const float theta1_start_offset = 0.15f; // virtual arm angle on the first actor sample [rad]
+    float previous_action = 0.0f;
 
     // GPA excitation placement will be finalized separately
     // float exc = 0.0f;
@@ -61,12 +57,13 @@ void realtime_thread::loop()
         const float omega1 = m_IO_handler->get_filtered_omega1();
         const float omega2 = m_IO_handler->get_filtered_omega2();
         const float theta_2_short = shortangle(theta2 - M_PIf);
-        x << theta1, theta_2_short, omega1, omega2;
 
-        // State machine: manually bring the pendulum upright; no automatic swing-up/down
+        // State machine: arm and start the actor with B1
         // Rearming does not reset the encoders or their velocity filters
         const bool do_transition = m_IO_handler->get_and_reset_button_state();
-        if (m_IO_handler->is_motor_stop_latched() && m_state != LOCKED_OUT) {
+        const bool run_requested = m_state == RUNNING || (m_state == ARMED && do_transition);
+        const bool speed_trip = run_requested && (fabsf(omega1) > RL_MAX_SPEED || fabsf(omega2) > RL_MAX_SPEED);
+        if ((m_IO_handler->is_motor_stop_latched() || speed_trip) && m_state != LOCKED_OUT) {
             m_state = LOCKED_OUT;
             m_IO_handler->set_user_led_off();
         }
@@ -82,23 +79,16 @@ void realtime_thread::loop()
             }
             case ARMED: {
                 // ------------------- ARMED -------------------
-                // Keep the motor disabled until the pendulum enters the capture band
+                // Start the actor on the second B1 press
                 if (do_transition) {
-                    m_state = INIT;
-                    m_IO_handler->set_user_led_off();
-                } else if (fabsf(theta_2_short) <= phi2_enable) {
-                    m_state = BALANCE;
-                    m_IO_handler->set_user_led_on();
+                    previous_action = 0.0f;
+                    m_state = RUNNING;
                 }
                 break;
             }
-            case BALANCE: {
-                // ------------------- BALANCE ----------------
-                // Require a reset after an outer angle trip, even if B1 is also pressed
-                if (fabsf(theta_2_short) >= phi2_disable) {
-                    m_state = LOCKED_OUT;
-                    m_IO_handler->set_user_led_off();
-                } else if (do_transition) {
+            case RUNNING: {
+                // ------------------- RUNNING ----------------
+                if (do_transition) {
                     m_state = INIT;
                     m_IO_handler->set_user_led_off();
                 }
@@ -114,17 +104,18 @@ void realtime_thread::loop()
                 break;
         }
 
-        // Enable the h-bridge and apply the state feedback control law only in BALANCE mode
+        // Apply the actor's current request in RUNNING mode
         bool enable_motor = false;
         float i_des = 0.0f;
-        if (m_state == BALANCE) {
+        if (m_state == RUNNING) {
             enable_motor = true;
-            // Control law from Simulink: current input is already accounted for in K/V
-            i_des = V * w - K * x;
-            // i_des = V * (w + exc) - K * x; // GPA: finalize excitation placement later
-            i_des = saturate(i_des, -i_max, i_max);
+            const float theta1_actor = theta1 + (do_transition ? theta1_start_offset : 0.0f);
+            previous_action = rl_actor(theta1_actor - w, theta_2_short, omega1, omega2, previous_action);
+            i_des = saturate(i_max * previous_action, -i_max, i_max);
         }
         m_IO_handler->set_motor_command(enable_motor, i_des);
+        if (enable_motor && do_transition)
+            m_IO_handler->set_user_led_on();
 
         // Log the current request and measured state
         myDataLogger.write_to_log(time,
