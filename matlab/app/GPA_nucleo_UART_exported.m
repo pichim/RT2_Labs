@@ -501,7 +501,7 @@ classdef GPA_nucleo_UART_exported < matlab.apps.AppBase
             % Create NucleoconnectionUIFigure and hide until all components are created
             app.NucleoconnectionUIFigure = uifigure('Visible', 'off');
             colormap(app.NucleoconnectionUIFigure, 'parula');
-            app.NucleoconnectionUIFigure.Position = [300 300 694 334];
+            app.NucleoconnectionUIFigure.Position = [300 300 716 334];
             app.NucleoconnectionUIFigure.Name = 'Nucleo connection';
             app.NucleoconnectionUIFigure.CloseRequestFcn = createCallbackFcn(app, @NucleoconnectionUIFigureCloseRequest, true);
 
@@ -648,7 +648,7 @@ classdef GPA_nucleo_UART_exported < matlab.apps.AppBase
             app.TxtOutput.FontSize = 11;
             app.TxtOutput.FontColor = [0 1 0];
             app.TxtOutput.BackgroundColor = [0 0 0];
-            app.TxtOutput.Position = [293 198 387 126];
+            app.TxtOutput.Position = [293 198 409 126];
             app.TxtOutput.Value = {'Nucleo Communication'; '--------------------'};
 
             % Create GPAPanel
@@ -755,41 +755,41 @@ classdef GPA_nucleo_UART_exported < matlab.apps.AppBase
             % Create IOValuesPanel
             app.IOValuesPanel = uipanel(app.NucleoconnectionUIFigure);
             app.IOValuesPanel.Title = 'I/O Values';
-            app.IOValuesPanel.Position = [556 27 124 159];
+            app.IOValuesPanel.Position = [556 27 146 159];
 
             % Create AxAvgEditFieldLabel
             app.AxAvgEditFieldLabel = uilabel(app.IOValuesPanel);
             app.AxAvgEditFieldLabel.HorizontalAlignment = 'right';
-            app.AxAvgEditFieldLabel.Position = [1 97 45 22];
+            app.AxAvgEditFieldLabel.Position = [3 97 67 22];
             app.AxAvgEditFieldLabel.Text = 'Ax Avg.';
 
             % Create AxAvgEditField
             app.AxAvgEditField = uieditfield(app.IOValuesPanel, 'numeric');
             app.AxAvgEditField.ValueDisplayFormat = '%.3f';
-            app.AxAvgEditField.Position = [54 97 60 22];
+            app.AxAvgEditField.Position = [78 97 60 22];
 
             % Create AyAvgEditFieldLabel
             app.AyAvgEditFieldLabel = uilabel(app.IOValuesPanel);
             app.AyAvgEditFieldLabel.HorizontalAlignment = 'right';
-            app.AyAvgEditFieldLabel.Position = [2 67 45 22];
+            app.AyAvgEditFieldLabel.Position = [3 70 67 22];
             app.AyAvgEditFieldLabel.Text = 'Ay Avg.';
 
             % Create AyAvgEditField
             app.AyAvgEditField = uieditfield(app.IOValuesPanel, 'numeric');
             app.AyAvgEditField.ValueDisplayFormat = '%.3f';
-            app.AyAvgEditField.Position = [54 70 60 22];
+            app.AyAvgEditField.Position = [78 70 60 22];
 
             % Create GzAvgEditFieldLabel
             app.GzAvgEditFieldLabel = uilabel(app.IOValuesPanel);
             app.GzAvgEditFieldLabel.HorizontalAlignment = 'right';
-            app.GzAvgEditFieldLabel.Position = [1 40 47 22];
+            app.GzAvgEditFieldLabel.Position = [3 43 67 22];
             app.GzAvgEditFieldLabel.Text = 'Gz Avg.';
 
             % Create GzAvgEditField
             app.GzAvgEditField = uieditfield(app.IOValuesPanel, 'numeric');
             app.GzAvgEditField.Limits = [-1000 1000];
             app.GzAvgEditField.ValueDisplayFormat = '%.3f';
-            app.GzAvgEditField.Position = [54 43 60 22];
+            app.GzAvgEditField.Position = [78 43 60 22];
 
             % Show the figure after all components are created
             app.NucleoconnectionUIFigure.Visible = 'on';

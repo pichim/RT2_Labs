@@ -16,9 +16,9 @@ extern GPA myGPA;
 using namespace Eigen;
 using namespace std::chrono;
 
-// contructor for realtime_thread loop
+// constructor for realtime_thread loop
 realtime_thread::realtime_thread(IO_handler *io_handler, float Ts)
-    : m_Thread(osPriorityHigh, 4096)
+    : m_Thread(osPriorityHigh1, 4096)
 {
     m_Ts = Ts;                 // the sampling time
     m_IO_handler = io_handler; // a pointer to the io handler
@@ -28,32 +28,31 @@ realtime_thread::realtime_thread(IO_handler *io_handler, float Ts)
     m_Timer.start();
 }
 
-// decontructor for controller loop
 realtime_thread::~realtime_thread() {}
 
 // this is the main loop called every Ts with high priority
 void realtime_thread::loop()
 {
-    // motor constant
+    // Motor torque constant [Nm/A]
     const float km = 36.9e-3f;
 
     // // --- AUFGABE 5.2 ---
-    // // variables for stabilizing state space controller for cube angle and angle velocity
+    // // State feedback gains and state vector for cube angle and angular velocity
     // Matrix<float, 1, 2> K2(-1.0557f, -0.0675f);
     // Matrix<float, 2, 1> x2(0.0f, 0.0f);
 
     // --- AUFGABE 6.5 ---
-    // variables for state space controller with integrator for velocity error
+    // State feedback with integral action on the flywheel speed error
     Matrix<float, 1, 4> K4(-2.1929f, -0.2016f, -0.0042f, 0.0100f);
     Matrix<float, 4, 1> x4(0.0f, 0.0f, 0.0f, 0.0f);
     float xi = 0.0f;
 
     // --- AUFGABE 7.1 ---
-    // simple P controller gain
+    // Proportional gain for flywheel speed control
     const float kp = 0.2f;
 
     // --- AUFGABE 7.5 ---
-    // excitation signal for frequency response measurement
+    // Excitation for the frequency response measurement
     float exc = 0.0f;
 
     while (true) {
@@ -61,28 +60,28 @@ void realtime_thread::loop()
         const float time = 1e-6f * (float)(duration_cast<microseconds>(m_Timer.elapsed_time()).count());
         // --------------------- THE LOOP ---------------------
 
-        float w = myDataLogger.get_set_value(time); // get set values from the GUI
+        float w = myDataLogger.get_set_value(time); // Flywheel speed reference from the GUI [rad/s]
 
-        // update sensor readings and readout values from io handler
+        // Update the sensor readings and read them from the I/O handler
         m_IO_handler->update();
-        const float phi_fw_vel = m_IO_handler->get_phi_fw_vel();
-        const float gz = m_IO_handler->get_gz();
-        const float phi_bd = m_IO_handler->get_phi_bd();
+        const float phi_fw_vel = m_IO_handler->get_phi_fw_vel(); // Flywheel angular velocity [rad/s]
+        const float gz = m_IO_handler->get_gz();               // Cube angular velocity about Z [rad/s]
+        const float phi_bd = m_IO_handler->get_phi_bd();        // Estimated cube angle [rad]
 
         // // --- AUFGABE 3.2 ---
-        // log angle estimate from complementary filter
+        // Log the cube angle estimate from the complementary filter
         // myDataLogger.write_to_log(time, phi_bd, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
 
-        // state machine
+        // Use the button to enable the drive and switch between speed control and balance
         float i_des = 0.0f;
         const bool do_transition = m_IO_handler->get_and_reset_button_state();
         switch (m_state) {
             case INIT: {
                 // ------------------- INIT -------------------
-                // disable motor and wait for button press to switch to FLAT
+                // Keep the drive disabled until the first button press
                 m_IO_handler->disable_escon();
 
-                // switch to FLAT
+                // Enter FLAT on a button press
                 if (do_transition) {
                     m_state = FLAT;
                     m_IO_handler->enable_escon();
@@ -93,14 +92,14 @@ void realtime_thread::loop()
                 // ------------------- FLAT -------------------
 
                 // --- AUFGABE 7.1 ---
-                // simple P controller
+                // Use proportional control for flywheel speed
                 i_des = kp * (w - phi_fw_vel);
 
                 // // --- AUFGABE 7.5 ---
-                // // use P controller to measure the frequency response
+                // // Add excitation to measure the speed-loop frequency response
                 // i_des = kp * (w - phi_fw_vel + (exc + 4.0f * M_PIf));
 
-                // switch to BALANCE
+                // Enter BALANCE on a button press
                 if (do_transition) {
                     m_state = BALANCE;
                 }
@@ -110,24 +109,24 @@ void realtime_thread::loop()
                 // ------------------- BALANCE ----------------
 
                 // // --- AUFGABE 5.2 ---
-                // // stabilizing state space controller for cube angle and angle velocity
+                // // Stabilize the cube using its angle and angular velocity
                 // x2 << phi_bd, gz;
                 // const float M = -K2 * x2;
                 // i_des = M / km;
 
                 // --- AUFGABE 6.5 ---
-                // state space controller with integrator for velocity error
+                // Integrate the flywheel speed error and apply state feedback
                 const float err = w - phi_fw_vel;
                 xi = saturate(xi + m_Ts * err, -5.0f * km / K4(3), 5.0f * km / K4(3));
                 x4 << phi_bd, gz, phi_fw_vel, xi;
                 const float M = -K4 * x4;
                 i_des = M / km;
 
-                // switch to FLAT
+                // Enter FLAT on a button press
                 if (do_transition) {
                     m_state = FLAT;
                     // --- AUFGABE 7.2 ---
-                    // if we go to FLAT, reset integrator state
+                    // Reset the integrator when leaving BALANCE
                     xi = 0.0f;
                 }
                 break;
@@ -136,25 +135,27 @@ void realtime_thread::loop()
                 break;
         }
 
-        // write current setpoint to motor
+        // Send the current request to the ESCON drive
         // --- AUFGABE 5.2 ---
-        // limit current to +/-15 A
-        i_des = saturate(i_des, -15.0f, 15.0f);
+        // Limit the current request to ±15 A
+        i_des = saturate(i_des, -CURRENT_LIMIT, CURRENT_LIMIT);
 
         m_IO_handler->write_current(i_des);
 
         // --- AUFGABE 7.4 ---
-        // log swing up and balancing data
+        // Log the speed reference, current request and balance-controller state
+        // Channels 3-6 update only in BALANCE and retain their last values in INIT and FLAT
+        // They start at zero until the first BALANCE sample
         myDataLogger.write_to_log(time,
-                                  w,      // 1
-                                  i_des,  // 2
-                                  x4(0),  // 3
-                                  x4(1),  // 4
-                                  x4(2),  // 5
-                                  x4(3)); // 6
+                                  w,      // 1: flywheel speed reference [rad/s]
+                                  i_des,  // 2: motor current request [A]
+                                  x4(0),  // 3: cube angle [rad]
+                                  x4(1),  // 4: cube angular velocity [rad/s]
+                                  x4(2),  // 5: flywheel angular velocity [rad/s]
+                                  x4(3)); // 6: integrated flywheel speed error [rad]
 
         // --- AUFGABE 7.5 ---
-        // measure the frequency response, GPA calculates future excitation exc(k+1)
+        // Update the frequency response measurement and compute the next excitation sample
         exc = myGPA.update(i_des, phi_fw_vel);
     }
 }

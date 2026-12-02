@@ -10,11 +10,13 @@
 #include "mbed.h"
 #include "mpu6500_spi.h"
 
+#define CURRENT_LIMIT 15.0f // maximum current reference magnitude [A]
+
 class IO_handler
 {
 public:
-    IO_handler(float Ts);  // default constructor
-    virtual ~IO_handler(); // deconstructor
+    IO_handler(float Ts);  // construct with the controller sampling time
+    virtual ~IO_handler(); // destructor
 
     void update();
 
@@ -37,12 +39,12 @@ private:
     SPI m_spi; // mosi, miso, sclk
     mpu6500_spi m_imu;
     LinearCharacteristics m_lc_i2u;
-    LinearCharacteristics m_lc_ax2ax, m_lc_ay2ay, m_lc_gz2gz; // map imu raw values to m/s^2 and rad/s
-    // sensor states
-    float m_phi_fw = 0.0f;     // motor angle in rad
-    float m_phi_bd = 0.0f;     // cube angle in rad
-    float m_phi_fw_vel = 0.0f; // motor speed in rad/sec
-    // Shared with the UART sender: accelerations [m/s^2] and gyroscope [rad/s].
+    LinearCharacteristics m_lc_ax2ax, m_lc_ay2ay, m_lc_gz2gz; // Convert IMU counts to m/s^2 and rad/s
+    // Latest values from the real-time loop
+    float m_phi_fw = 0.0f;     // flywheel angle [rad]
+    float m_phi_bd = 0.0f;     // cube angle [rad]
+    float m_phi_fw_vel = 0.0f; // flywheel speed [rad/s]
+    // Shared with the UART sender: accelerations [m/s^2] and gyroscope [rad/s]
     std::atomic<float> m_ax{0.0f}, m_ay{0.0f}, m_gz{0.0f};
     void button_pressed();
     volatile bool m_button_pressed = false;

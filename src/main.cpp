@@ -9,25 +9,24 @@
 // IMPORTANT:
 // - Do NOT set the BufferedSerial to non-blocking mode, as this will break proper communication!
 
-float Ts = 1.0f / 1.0e3f;
-GPA myGPA(1.0f, 245.0f, 30, 0.1f, 0.2f, Ts); // setup here does not affect the actual used parameters, they are set via
-                                             // the UART communication via MATLAB
+float Ts = 1.0f / 1.0e3f; // 1 kHz control loop
+GPA myGPA(1.0f, 245.0f, 30, 0.1f, 0.2f, Ts); // MATLAB can set the GPA parameters over UART
 DataLogger myDataLogger(1);
 
 int main()
 {
-    // Input/Output handling
+    // Initialize the I/O handler
     IO_handler io_handler(Ts);
 
-    // Communication
+    // Set up UART communication with MATLAB
     BufferedSerial uart_serial(USBTX, USBRX, 115200);                     // leave this blocking!
-    uart_comm_thread_send uart_com_send(&io_handler, &uart_serial, .01f); // send communication thread
-    uart_comm_thread_receive uart_com_receive(&uart_serial, .01f);        // receive communication thread
+    uart_comm_thread_send uart_com_send(&io_handler, &uart_serial, .01f); // UART send thread
+    uart_comm_thread_receive uart_com_receive(&uart_serial, .01f);        // UART receive thread
 
-    // Real-Time Thread
+    // Create the real-time controller
     realtime_thread rt_thread(&io_handler, Ts);
 
-    // Start the three threads
+    // Start the communication and control threads
     uart_com_receive.start_uart();
     uart_com_send.start_uart();
     rt_thread.start_loop();
