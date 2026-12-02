@@ -50,7 +50,7 @@ bool mpu6500_spi::init_inav()
     write2spi(MPUREG_ACCEL_CONFIG_2, 0x01);
     ThisThread::sleep_for(chrono::milliseconds(15));
 
-    // Sets the Sampler rate divider to 0, which would result in a sample rate of 1Hz for the gyro when DLPF is enabled
+    // Set the sample-rate divider to 0 for a 1 kHz gyro sample rate with these DLPF settings
     write2spi(MPUREG_SMPLRT_DIV, 0x00);
     ThisThread::sleep_for(chrono::milliseconds(15));
 
