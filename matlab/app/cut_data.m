@@ -21,7 +21,7 @@ while pos <= length(a)
     head = a(pos:pos+6);
     N_bytes = double(head(6)) + 256*double(head(7));
     if N_bytes > 246 % maximum payload in the firmware protocol
-        warning('UART:Receive', 'Rejected UART payload length %d.', N_bytes);
+        % warning('UART:Receive', 'Rejected UART payload length %d.', N_bytes);
         pos = pos + 1;
         continue
     end
@@ -34,7 +34,7 @@ while pos <= length(a)
     csm_sent = a(pos+7+N_bytes);
     csm_check = uint8(mod(sum(head)+sum(grab), 256));
     if ~isequal(a(pos+8+N_bytes:pos+9+N_bytes), uint8([13 10]))
-        warning('UART:Receive', 'Rejected UART frame with invalid CR/LF.');
+        % warning('UART:Receive', 'Rejected UART frame with invalid CR/LF.');
         pos = pos + 1;
         continue
     end

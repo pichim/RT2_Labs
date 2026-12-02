@@ -71,7 +71,7 @@ void uart_comm_thread_send::send_slow_data()
             send_state_slow = 115;
             break;
         case 115:
-            // Existing app labels Out / In1 / In2: current [A], theta1 [rad], theta2 [rad].
+            // Live telemetry: calibrated current [A], theta1 [rad], theta2 [rad]
             buf[0] = m_io->get_current();
             buf[1] = m_io->get_theta1();
             buf[2] = m_io->get_theta2();

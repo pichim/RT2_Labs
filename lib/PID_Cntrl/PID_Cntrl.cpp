@@ -108,7 +108,7 @@ float PID_Cntrl::update(float e)
     Dpart = bd * (e - d_old) - ad * Dpart;
     d_old = e;
     float u = P * e + IPart + Dpart;
-    // Bypass the roll-off when disabled; cancellation fails after saturation.
+    // Bypass the roll-off when disabled; cancellation fails after saturation
     uf = tau_ro > 0.0f ? saturate(bf * (u + u_old) - af * uf, uMin, uMax) : saturate(u, uMin, uMax);
     u_old = u;
     return uf;
@@ -123,7 +123,7 @@ float PID_Cntrl::update(float e, float y)
     Dpart = bd * (y - d_old) - ad * Dpart;
     d_old = y;
     float u = P * e + IPart - Dpart;
-    // Bypass the roll-off when disabled; cancellation fails after saturation.
+    // Bypass the roll-off when disabled; cancellation fails after saturation
     uf = tau_ro > 0.0f ? saturate(bf * (u + u_old) - af * uf, uMin, uMax) : saturate(u, uMin, uMax);
     u_old = u;
     return uf;
@@ -138,7 +138,7 @@ float PID_Cntrl::update(float w, float y_p, float y_i, float y_d)
     Dpart = bd * (y_d - d_old) - ad * Dpart;
     d_old = y_d;
     float u = P * (w - y_p) + IPart - Dpart + F * w;
-    // Bypass the roll-off when disabled; cancellation fails after saturation.
+    // Bypass the roll-off when disabled; cancellation fails after saturation
     uf = tau_ro > 0.0f ? saturate(bf * (u + u_old) - af * uf, uMin, uMax) : saturate(u, uMin, uMax);
     u_old = u;
     return uf;

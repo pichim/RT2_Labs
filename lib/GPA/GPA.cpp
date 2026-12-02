@@ -421,7 +421,7 @@ float GPA::update(float inp, float out)
         fexcPast = fexc;
         AexcPast = Aexc;
         Nsweep_i = Nsweep;
-        // Complex components use the same phase origin for U, Y and R.
+        // Complex components use the same phase origin for U, Y and R
         gpaData.fexc = (float)fexc;
         gpaData.Ureal = (float)(2.0 * scaleG * (cr * sU[1] - sU[2]));
         gpaData.Uimag = (float)(2.0 * scaleG * ci * sU[1]);
@@ -436,7 +436,7 @@ float GPA::update(float inp, float out)
         new_data_available = true;
         // printf("new_data_available = true;\r\n");
         if (doPrint) {
-            // Seven columns: frequency [Hz], real/imag of U, Y and R.
+            // Seven columns: frequency [Hz], real/imag of U, Y and R
             printf("%11.4e %12.5e %12.5e %12.5e %12.5e %12.5e %12.5e\r\n",
                    gpaData.fexc,
                    gpaData.Ureal,
@@ -497,7 +497,7 @@ bool GPA::validParameters(float fMin, float fMax, int NfexcDes, float Aexc0, flo
           fMax > fMin && fMax < 0.5f / Ts && 3.0f / fMin / Ts < static_cast<float>(INT_MAX) && std::isfinite(Aexc0) &&
           std::isfinite(Aexc1) && Aexc0 > 0.0f && Aexc1 > 0.0f))
         return false;
-    // Distinct limits can still have identical reciprocals in single precision.
+    // Distinct limits can still have identical reciprocals in single precision
     const float inverse_span = 1.0f / fMax - 1.0f / fMin;
     if (!std::isfinite(inverse_span) || inverse_span == 0.0f)
         return false;

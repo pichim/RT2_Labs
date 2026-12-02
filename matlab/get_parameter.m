@@ -1,7 +1,7 @@
 function param = get_parameter()
 
 % Motor
-param.R  = 4.12 * 1.1; % Motor resistor in Ohm (10% scaling ???)
+param.R  = 4.12;        % Motor winding resistance [Ohm]
 param.L  = 1.31e-3;    % Motor inductance in H
 param.km = 97.5e-3;    % Motor current torque constant in Nm/A
 

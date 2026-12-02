@@ -10,9 +10,10 @@ addpath(matlab_dir, fullfile(matlab_dir, 'app'));
 % Blue B1 button: INIT -> ARMED; upright capture -> BALANCE.
 % User LED blinks while ARMED and is solid while BALANCE.
 % GPA excitation/update is prepared but commented out in realtime_thread.
-% Press B1 again to cancel/disarm. Leaving the outer angle band returns to INIT.
+% Press B1 again to cancel/disarm. Reaching the outer angle threshold during
+% balance locks out the motor until the microcontroller is reset.
 % Button rearming does not reset the encoders; hardware reset starts a new zero.
-% App I/O fields Out / In1 / In2 show current [A] / theta1 [rad] / theta2 [rad].
+% App I/O fields Current / Arm Enc. / Pend. Enc. show current [A] / theta1 [rad] / theta2 [rad].
 % Six logged signals: current request before compensation and smoothing [A],
 % filtered measured current [A], theta1 [rad], theta2 upright error [rad],
 % omega1 and omega2 [rad/s].
@@ -35,7 +36,7 @@ i_limit = 1; % A, fast-loop ceiling on the current reference
 
 % Enable- and Disable Angle in rad
 phi2_enable = 0.1745329252; % rad, 10 deg: capture band after button arming
-phi2_disable = 0.5235987756; % rad, 30 deg: disable and require a new button press
+phi2_disable = 0.5235987756; % rad, 30 deg: disable and require an MCU reset
 
 % Differentiating Filter
 s = zpk('s');
@@ -70,8 +71,9 @@ G_down = w_down^2 / (s_be^2 + 2*d_down*w_down*s_be + w_down^2);
 % Current controller, matching fast_realtime_thread and PID_Cntrl.
 supply_voltage = 24; % V
 offset_voltage = 2; % V, motor deadzone compensation
-kp_i = 2.5;
-tn_i = 0.0013 / 4.5320; % sec, existing firmware value (L / R)
+current_sense_gain_correction = 1.07; % HS26 ADC-to-current calibration
+kp_i = 2.5 / current_sense_gain_correction;
+tn_i = param.L / param.R; % sec
 ki_i = kp_i / tn_i;
 enable_current_rolloff = false; % match ENABLE_CURRENT_ROLLOFF in C++
 tau_ro_i = 1 / (2*pi*3e3);

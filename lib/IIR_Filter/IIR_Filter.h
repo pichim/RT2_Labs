@@ -10,7 +10,7 @@ public:
 
     void lowPass1Init(float, float);
     void differentiatingLowPass1Init(float, float);
-    // Second-order filters; fcut in Hz.
+    // Second-order filters; fcut in Hz
     void notchInit(float fcut, float D, float Ts);
     void lowPass2Init(float fcut, float D, float Ts);
     float evaluate(float);
@@ -18,7 +18,7 @@ public:
 
 private:
     // G(z) = (b1 + b0*z^-1 + b2*z^-2) / (1 + a0*z^-1 + a1*z^-2)
-    // First-order filters set b2 and a1 to zero.
+    // First-order filters set b2 and a1 to zero
     float m_b1{0.0f};      // coefficient for u(k)
     float m_b0{0.0f};      // coefficient for u(k-1)
     float m_b2{0.0f};      // coefficient for u(k-2)

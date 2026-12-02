@@ -57,8 +57,8 @@ void IIR_Filter::differentiatingLowPass1Init(float tau, float Ts)
 
 // Second Order Notch Filter
 // Time continuous prototype: G(s) = (s^2 + wcut^2) / (s^2 + 2*D*wcut*s + wcut^2)
-// Discretization method: Tustin with prewarping, as in the original IIRFilter.
-// fcut [Hz], D > 0, and 0 < fcut < 1/(2*Ts).
+// Discretization method: Tustin with prewarping, as in the original IIRFilter
+// fcut [Hz], D > 0, and 0 < fcut < 1/(2*Ts)
 void IIR_Filter::notchInit(float fcut, float D, float Ts)
 {
     const float omega = 2.0f * M_PIf * fcut * Ts;
@@ -76,8 +76,8 @@ void IIR_Filter::notchInit(float fcut, float D, float Ts)
 
 // Second Order Lowpass Filter
 // Time continuous prototype: G(s) = wcut^2 / (s^2 + 2*D*wcut*s + wcut^2)
-// Discretization method: backward Euler, as in the original IIRFilter.
-// fcut [Hz], D > 0, Ts > 0.
+// Discretization method: backward Euler, as in the original IIRFilter
+// fcut [Hz], D > 0, Ts > 0
 void IIR_Filter::lowPass2Init(float fcut, float D, float Ts)
 {
     const float wcut = 2.0f * M_PIf * fcut;
