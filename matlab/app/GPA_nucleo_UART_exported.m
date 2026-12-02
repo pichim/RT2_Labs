@@ -501,7 +501,7 @@ classdef GPA_nucleo_UART_exported < matlab.apps.AppBase
             % Create NucleoconnectionUIFigure and hide until all components are created
             app.NucleoconnectionUIFigure = uifigure('Visible', 'off');
             colormap(app.NucleoconnectionUIFigure, 'parula');
-            app.NucleoconnectionUIFigure.Position = [300 300 694 334];
+            app.NucleoconnectionUIFigure.Position = [300 300 716 334];
             app.NucleoconnectionUIFigure.Name = 'Nucleo connection';
             app.NucleoconnectionUIFigure.CloseRequestFcn = createCallbackFcn(app, @NucleoconnectionUIFigureCloseRequest, true);
 
@@ -649,7 +649,7 @@ classdef GPA_nucleo_UART_exported < matlab.apps.AppBase
             app.TxtOutput.FontSize = 11;
             app.TxtOutput.FontColor = [0 1 0];
             app.TxtOutput.BackgroundColor = [0 0 0];
-            app.TxtOutput.Position = [293 198 387 126];
+            app.TxtOutput.Position = [293 198 409 126];
             app.TxtOutput.Value = {'Nucleo Communication'; '--------------------'};
 
             % Create GPAPanel
@@ -756,41 +756,41 @@ classdef GPA_nucleo_UART_exported < matlab.apps.AppBase
             % Create IOValuesPanel
             app.IOValuesPanel = uipanel(app.NucleoconnectionUIFigure);
             app.IOValuesPanel.Title = 'I/O Values';
-            app.IOValuesPanel.Position = [556 27 124 159];
+            app.IOValuesPanel.Position = [556 27 146 159];
 
             % Create OutEditFieldLabel
             app.OutEditFieldLabel = uilabel(app.IOValuesPanel);
             app.OutEditFieldLabel.HorizontalAlignment = 'right';
-            app.OutEditFieldLabel.Position = [12 97 25 22];
-            app.OutEditFieldLabel.Text = 'Out';
+            app.OutEditFieldLabel.Position = [3 97 67 22];
+            app.OutEditFieldLabel.Text = 'Out Cmd';
 
             % Create OutEditField
             app.OutEditField = uieditfield(app.IOValuesPanel, 'numeric');
             app.OutEditField.ValueDisplayFormat = '%.3f';
-            app.OutEditField.Position = [45 97 69 22];
+            app.OutEditField.Position = [78 97 60 22];
 
             % Create In1Label
             app.In1Label = uilabel(app.IOValuesPanel);
             app.In1Label.HorizontalAlignment = 'right';
-            app.In1Label.Position = [13 67 25 22];
-            app.In1Label.Text = 'In1';
+            app.In1Label.Position = [3 70 67 22];
+            app.In1Label.Text = 'AIn 1';
 
             % Create In1EditField
             app.In1EditField = uieditfield(app.IOValuesPanel, 'numeric');
             app.In1EditField.ValueDisplayFormat = '%.3f';
-            app.In1EditField.Position = [45 70 69 22];
+            app.In1EditField.Position = [78 70 60 22];
 
             % Create In2Label
             app.In2Label = uilabel(app.IOValuesPanel);
             app.In2Label.HorizontalAlignment = 'right';
-            app.In2Label.Position = [14 40 25 22];
-            app.In2Label.Text = 'In2';
+            app.In2Label.Position = [3 43 67 22];
+            app.In2Label.Text = 'AIn 2';
 
             % Create In2EditField
             app.In2EditField = uieditfield(app.IOValuesPanel, 'numeric');
             app.In2EditField.Limits = [-1000 1000];
             app.In2EditField.ValueDisplayFormat = '%.3f';
-            app.In2EditField.Position = [45 43 70 22];
+            app.In2EditField.Position = [78 43 60 22];
 
             % Show the figure after all components are created
             app.NucleoconnectionUIFigure.Visible = 'on';

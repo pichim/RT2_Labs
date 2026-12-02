@@ -7,7 +7,7 @@
 class DataLogger
 {
 public:
-    // Keep the documented state values; these names are shared by control and UART code.
+    // Keep the documented state values; these names are shared by control and UART code
     enum class State : uint8_t {
         IDLE = 0,
         READY = 1,

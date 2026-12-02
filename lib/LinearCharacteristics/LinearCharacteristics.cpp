@@ -5,7 +5,7 @@ using namespace std;
 LinearCharacteristics::LinearCharacteristics(float gain, float offset) { init(gain, offset); }
 
 // --- P1, AUFGABE 1.5 ---
-// constructor with min/max values
+// Construct the mapping from the input and output ranges
 LinearCharacteristics::LinearCharacteristics(float xmin, float xmax, float ymin, float ymax)
 {
     init(xmin, xmax, ymin, ymax);
@@ -24,7 +24,7 @@ void LinearCharacteristics::init(float gain, float offset)
 void LinearCharacteristics::init(float xmin, float xmax, float ymin, float ymax)
 {
     // --- P1, AUFGABE 1.5 ---
-    // set gain and offset based on min/max values
+    // Calculate gain and offset from the input and output ranges
     m_gain = (ymax - ymin) / (xmax - xmin);
     m_offset = xmin - ymin / m_gain;
     m_ulim = 999999.0f;  // a large number
@@ -34,12 +34,12 @@ void LinearCharacteristics::init(float xmin, float xmax, float ymin, float ymax)
 float LinearCharacteristics::evaluate(float x)
 {
     // --- P1, AUFGABE 1.3 ---
-    // calculate result as y(x) = gain * (x - offset)
+    // Apply the gain and offset: y(x) = gain * (x - offset)
     // return x;
     float ret_val = m_gain * (x - m_offset);
 
     // --- P1, AUFGABE 1.4 ---
-    // limit result to upper and lower limits
+    // Clamp the result to the configured output limits
     if (ret_val > m_ulim)
         return m_ulim;
     else if (ret_val < m_llim)

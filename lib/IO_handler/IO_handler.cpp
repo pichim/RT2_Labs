@@ -17,7 +17,7 @@ IO_handler::IO_handler()
 IO_handler::~IO_handler() {}
 
 // --- P1, AUFGABE 1.7 ---
-// apply linear characteristics to the read values of the analog inputs
+// Map the analog input readings to the controller range [-1, 1]
 // float IO_handler::read_ain1() { return m_a_in1.read(); }
 
 // float IO_handler::read_ain2() { return m_a_in2.read(); }
@@ -29,7 +29,7 @@ float IO_handler::read_ain2() { return m_lc_in(m_a_in2.read()); }
 void IO_handler::write_aout(float output)
 {
     // --- P1, AUFGABE 1.6 ---
-    // apply linear characteristics to the output value before writing it to the analog output
+    // Map the normalized command to the analog output range
     // m_a_out.write(output);
     m_a_out.write(m_lc_out(output));
 

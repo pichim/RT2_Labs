@@ -10,7 +10,7 @@ class IO_handler
 {
 public:
     IO_handler();          // default constructor
-    virtual ~IO_handler(); // deconstructor
+    virtual ~IO_handler(); // destructor
 
     float read_ain1();      // read analog input 1
     float read_ain2();      // read analog input 2
@@ -23,9 +23,9 @@ private:
     AnalogIn m_a_in1;
     AnalogIn m_a_in2;
     DigitalOut m_d_out;
-    // Shared with the UART sender; each value is read independently.
+    // Shared with the UART sender; each value is read independently
     std::atomic<float> m_set_value{0.0f};
     // --- P1, AUFGABE 1.6 & 1.7 ---
-    // add linear characteristics for input and output
+    // Map between hardware and normalized controller values
     LinearCharacteristics m_lc_out, m_lc_in;
 };
