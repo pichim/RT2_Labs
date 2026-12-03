@@ -35,7 +35,7 @@ realtime_thread::~realtime_thread() {}
 void realtime_thread::loop()
 {
     const float i_max = 1.0f;
-    const float theta1_start_offset = 0.15f; // virtual arm angle on the first actor sample [rad]
+    const float theta1_start_offset = 20.0f * M_PIf / 180.0f; // virtual arm angle on the first actor sample [rad]
     float previous_action = 0.0f;
 
     // GPA excitation placement will be finalized separately
