@@ -8,8 +8,6 @@
 
 // IMPORTANT:
 // - Do NOT set the BufferedSerial to non-blocking mode, as this will break proper communication!
-// At Ts = 200 µs under PlatformIO, the trapezoidal observer update was unstable
-// The forward Euler update in observer.cpp resolved it
 
 // float Ts = 1.0f / 500.0f;
 // float Ts = 1.0f / 5.0e3f;

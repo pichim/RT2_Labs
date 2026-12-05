@@ -30,20 +30,16 @@ void realtime_thread::loop()
     // Keep the previous control output for the observer update
     float u(0.0f);
 
-    // --- P1, AUFGABE 1.8 ---
     // Excitation for the frequency response measurement
     float exc(0.0f);
 
-    // --- P2, AUFGABE 1.4 ---
     // State feedback gain and state vector
-    Matrix<float, 1, 2> K(1.4180f, 7.3414f);
+    Matrix<float, 1, 2> K(-0.2043f, 67.4030f);
     Matrix<float, 2, 1> x(0.0f, 0.0f);
 
-    // --- P2, AUFGABE 1.5 ---
     // Reference feedforward gain
-    const float V = 9.7594f;
+    float V = 1.0788f;
 
-    // --- P2, AUFGABE 2.5 ---
     // Observer and estimated state vector
     observer obsv(m_Ts);
     Matrix<float, 2, 1> x_hat(0.0f, 0.0f);
@@ -55,60 +51,22 @@ void realtime_thread::loop()
 
         float w = myDataLogger.get_set_value(time); // Normalized reference from the GUI
 
-        const float y1 = m_IO_handler->read_ain1(); // normalized analog input 1
-        const float y2 = m_IO_handler->read_ain2(); // normalized analog input 2
+        const float y1 = m_IO_handler->read_ain1(); // capacitor voltage [V]
+        x_hat = obsv.do_step(u, y1);
+        u = V * (w + exc) - K * x_hat;
+        u = saturate(u, 1.65f - 1.0f, 1.65f + 1.0f);
 
-        // m_IO_handler->write_aout(w); // write to analog output
-
-        // // --- P1, AUFGABE 1.11 ---
-        // // Log the reference and both measured inputs
-        // myDataLogger.write_to_log(time, w, y1, y2, 0.0f, 0.0f, 0.0f);
-
-        // // --- P1, AUFGABE 1.12 ---
-        // // Apply proportional control with gain 4
-        // u = 4.0f * (w - y2);          // simple P controller, gain = 4.0f
-        // u = saturate(u, -1.0f, 1.0f); // clamp the output to ±1
-        // m_IO_handler->write_aout(u);  // write to analog output
-        // myDataLogger.write_to_log(time, w, y1, y2, u, 0.0f, 0.0f);
-
-        // // --- P2, AUFGABE 1.4 ---
-        // // Apply state feedback using the two measured states and gain K
-        // x << y1, y2;                  // state vector
-        // u = w - K * x;                // state feedback control law
-        // u = saturate(u, -1.0f, 1.0f); // clamp the output to ±1
-        // m_IO_handler->write_aout(u);  // write to analog output
-        // myDataLogger.write_to_log(time, w, y1, y2, u, 0.0f, 0.0f);
-
-        // // --- P2, AUFGABE 1.5 ---
-        // // Apply measured-state feedback with reference feedforward gain V
-        // x << y1, y2;                  // state vector
-        // u = V * w - K * x;            // state feedback control law
-        // u = saturate(u, -1.0f, 1.0f); // clamp the output to ±1
-        // m_IO_handler->write_aout(u);  // write to analog output
-        // myDataLogger.write_to_log(time, w, y1, y2, u, 0.0f, 0.0f);
-
-        // --- P2, AUFGABE 2.5 & 2.6 ---
-        // Estimate the state from the previous output and the second measurement
-        x_hat = obsv.do_step(u, y2);
-        // x << y1, y2;                   // state vector
-        // u = V * w - K * x;             // state feedback control law
-        u = V * (w + exc) - K * x_hat; // apply feedback using the estimated state x_hat
-        u = saturate(u, -1.0f, 1.0f);  // clamp the output to ±1
         m_IO_handler->write_aout(u);   // write to analog output
+
         // Log the reference, measured inputs, control output and observer states
         myDataLogger.write_to_log(time,
-                                  w,         // 1: reference [normalized]
-                                  y1,        // 2: analog input 1 [normalized]
-                                  y2,        // 3: analog input 2 [normalized]
-                                  u,         // 4: analog output command [normalized]
-                                  x_hat(0),  // 5: estimated first state [normalized]
-                                  x_hat(1)); // 6: estimated second state [normalized]
-
-        // --- P1, AUFGABE 1.8 ---
-        // Keep exc as the GPA excitation signal
-        // m_IO_handler->write_aout(exc); // write to analog output
-        // Use exc for excitation-to-output or u for plant-input-to-output
-        exc = myGPA.update(exc, y2); // Compute the next excitation sample
+                                  w,        // 1: reference [V]
+                                  y1,       // 2: measured capacitor voltage [V]
+                                  u,        // 3: DAC command [V]
+                                  x_hat(0), // 4: estimated capacitor voltage [V]
+                                  x_hat(1), // 5: estimated inductor current [A]
+                                  0.0f);
+        exc = myGPA.update(u, y1); // Compute the next excitation sample
     }
 }
 

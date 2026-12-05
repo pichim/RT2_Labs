@@ -12,7 +12,6 @@ observer::~observer() {}
 // Update the estimated state for one sample
 Matrix<float, N, 1> observer::do_step(float u, float y)
 {
-    // --- P2, AUFGABE 2.3 ---
     // Compute the state derivative from the previous estimate, input and measurement
     m_dxdt_hat = (m_A - m_H * m_C) * m_x_hat + m_B * u + m_H * y;
     integrate_states();
@@ -32,17 +31,15 @@ void observer::init()
     m_dxdt_hat.setZero();
     m_x_hat.setZero();
 
-    // --- P2, AUFGABE 2.2 ---
     // Set the plant matrices and the observer gain H
-    m_A << -905.387f, 452.694f, 452.694f, -452.694f;
-    m_B << 452.694f, 0.000f;
-    m_C << 0.000f, 1.000f;
-    m_H << 6203.968f, 1641.919f;
+    m_A << -214.915f, 70921.986f, -30.303f, -787.879f;
+    m_B << 0.000f, 30.303f;
+    m_C << 1.000f, 0.000f;
+    m_H << 3565.171f, 1.257f;
 }
 
 void observer::integrate_states()
 {
-    // --- P2, AUFGABE 2.4 ---
     // Integrate the state estimate with forward Euler
     m_x_hat += m_Ts * m_dxdt_hat;
 }

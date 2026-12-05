@@ -1,8 +1,28 @@
-# RCRC
+# RLC
 
-RCRC Mbed Project for the course Control Systems 2.
+RLC Mbed project for Control Systems 2, based on the RCRC firmware and MATLAB app.
 
-## Software Architecture (Core Modules)
+## RLC hardware and signals
+
+The ADC reading and DAC command are in absolute volts. The stored DAC command starts at 0 V. Once the 10 kHz control loop runs, it limits the DAC command to 0.65–2.65 V.
+
+| Signal         | NUCLEO-F446RE pin | Use                                              |
+| -------------- | ----------------- | ------------------------------------------------ |
+| DAC output     | `PA_4` (A2)       | RLC drive voltage                                |
+| Analog input 1 | `PB_0` (A3)       | RLC response for logging and GPA                 |
+| Ground         | `GND`             | Common ground between the Nucleo and RLC circuit |
+
+Use the shared [MATLAB app](matlab/app) at 115200 baud. `Out Cmd` and `AIn 1` show the DAC command and capacitor voltage in volts. `AIn 2` shows zero. Set **Offset** to 1.65 V to centre the reference waveform at 1.65 V. **Amp.** is the voltage swing from that offset.
+
+The capacitor voltage reference `w` is 0 V at startup and between GUI waveforms. The observer uses the measured capacitor voltage and previous DAC command to estimate capacitor voltage and inductor current.
+
+At a steady 0 V reference, the DAC command settles at its 0.65 V lower limit. Small GPA excitations at idle leave the DAC at that limit. A GPA measurement needs an operating point that lets the DAC command vary without clipping.
+
+`data.values` contains the reference [V], measured capacitor voltage [V], DAC command [V], estimated capacitor voltage [V], estimated inductor current [A], and zero, in that order. The [MATLAB design](matlab/rlc_ini.m) reproduces the gains used by the firmware.
+
+## RCRC reference architecture
+
+The diagrams below describe the original RCRC experiment.
 
 ### 1. Scope of the visualization
 

@@ -67,13 +67,13 @@ void uart_comm_thread_send::send_slow_data()
     // char str[30];
     switch (send_state_slow) {
         case 100: // only at startup
-            send_text((char *)"RCRC Mbed firmware started");
+            send_text((char *)"RLC Mbed firmware started");
             send_state_slow = 115;
             break;
         case 115:
             buf[0] = m_io->get_set_value();
             buf[1] = m_io->read_ain1();
-            buf[2] = m_io->read_ain2();
+            buf[2] = 0.0f;
             send(115, 1, 12, (char *)&buf[0]);
             send_state_slow = 210;
             break;

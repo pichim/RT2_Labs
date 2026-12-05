@@ -1,0 +1,96 @@
+clc, clear all
+addpath app/
+%% Open Gui
+
+% run GPA_nucleo_UART_exported.m
+% Set Offset to 1.65 V to centre the reference waveform at 1.65 V.
+
+% You might want to use the following code later.
+
+% fprintf('Matrix<float, 1, 2> K(%1.4ff, %1.4ff);\n', K(1), K(2));
+
+% fprintf('m_A << %1.3ff, %1.3ff, %1.3ff, %1.3ff;\n', A(1,1), A(1,2), A(2,1), A(2,2));
+% fprintf('m_B << %1.3ff, %1.3ff;\n', B(1), B(2));
+% fprintf('m_C << %1.3ff, %1.3ff;\n', C(1,1), C(1,2));
+% fprintf('m_H << %1.3ff, %1.3ff;\n', H(1), H(2));
+
+
+%% Model
+
+% Note:
+% - DAC voltage range: 0.65 to 2.65 V
+% - Current range: (0, 30) mA
+
+% Parameters
+L_ = 33e-3;
+C_ = 14.1e-6;
+R_ = 330;
+RL_ = 26;
+
+% State Space Model
+A = [-1/(R_*C_), 1/C_  ;
+     -1/L_    , -RL_/L_];
+B = [0; 1/L_];
+C = eye(2);
+D = 0;
+sys = ss(A, B, C, D);
+
+% Voltage transfer function: v_out / v_in
+Gu = minreal(tf(1, [L_*C_, L_/R_ + RL_*C_, 1 + RL_/R_]))
+dcgain(Gu)
+tf(sys(1,1))
+
+% Current transfer function: i_L / v_in (not measured)
+Gi = minreal(tf([C_, 1/R_], [L_*C_, L_/R_ + RL_*C_, 1 + RL_/R_]))
+dcgain(Gi)
+tf(sys(2,1))
+
+[aa, bb, cc, dd] = linmod('rlc_sim');
+sys_ = ss(aa, bb, cc, dd);
+sys_.A - A
+sys_.B - B
+sys_.C - C
+sys_.D - D
+
+load G_est_00.mat % save G_est_00 G_est
+
+figure(1)
+bode(G_est, Gu, c2d(Gu, 1/10e3))
+
+
+%% State space controller and full-state observer
+
+p_ol = -abs(eig(A));
+K = acker(A, B, p_ol)
+fprintf('Matrix<float, 1, 2> K(%1.4ff, %1.4ff);\n', K(1), K(2));
+
+Cu = C(1,:); % only the capacitor voltage is measured
+V = -1 / (Cu * ((A - B*K) \ B))
+fprintf('const float V = %1.4ff;\n', V);
+
+H = acker(A.', Cu.', 1.5 * p_ol)'
+fprintf('m_A << %1.3ff, %1.3ff, %1.3ff, %1.3ff;\n', A(1,1), A(1,2), A(2,1), A(2,2));
+fprintf('m_B << %1.3ff, %1.3ff;\n', B(1), B(2));
+fprintf('m_C << %1.3ff, %1.3ff;\n', Cu(1), Cu(2));
+fprintf('m_H << %1.3ff, %1.3ff;\n', H(1), H(2));
+
+load data_00.mat % save data_00 data
+
+figure(2)
+subplot(311)
+plot(data.time, data.values(:,[1 2 4])), grid on
+ylabel('Voltage (V)')
+legend('Setpoint', ...
+    'Output 1 measured', ...
+    'Output 1 estimated', ...
+    'Location', 'best')
+subplot(312)
+plot(data.time, data.values(:,5)), grid on
+ylabel('Current (A)')
+legend('Output 2 estimated', ...
+    'Location', 'best')
+subplot(313)
+plot(data.time, data.values(:,3)), grid on
+ylabel('Voltage (V)'), xlabel('Time (sec)')
+legend('Control Input measured', ...
+    'Location', 'best')

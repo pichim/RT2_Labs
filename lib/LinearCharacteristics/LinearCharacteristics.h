@@ -5,7 +5,6 @@ class LinearCharacteristics
 public:
     LinearCharacteristics() {};          // default constructor
     LinearCharacteristics(float, float); // constructor with gain and offset
-    // --- P1, AUFGABE 1.5 ---
     // Input and output ranges
     LinearCharacteristics(float, float, float, float); // Input and output ranges
     virtual ~LinearCharacteristics();                  // destructor
