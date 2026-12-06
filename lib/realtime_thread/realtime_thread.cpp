@@ -1,12 +1,5 @@
 #include "realtime_thread.h"
 
-#include <chrono>
-#include <cmath>
-#include <cstdint>
-
-#include "DataLogger.h"
-#include "GPA.h"
-
 extern DataLogger myDataLogger;
 extern GPA myGPA;
 
