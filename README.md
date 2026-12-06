@@ -14,11 +14,11 @@ The ADC reading and DAC command are in absolute volts. The stored DAC command st
 
 Use the shared [MATLAB app](matlab/app) at 115200 baud. `Out Cmd` and `AIn 1` show the DAC command and capacitor voltage in volts. `AIn 2` shows zero. Set **Offset** to 1.65 V to centre the reference waveform at 1.65 V. **Amp.** is the voltage swing from that offset.
 
-The capacitor voltage reference `w` is 0 V at startup and between GUI waveforms. The observer uses the measured capacitor voltage and previous DAC command to estimate capacitor voltage and inductor current.
+The capacitor voltage reference `w` is 0 V at startup and between GUI waveforms. The observer uses the measured capacitor voltage and previous DAC command to estimate capacitor voltage, inductor current, and an equivalent input-voltage disturbance. The first two estimates feed back into the controller. The disturbance estimate is logged for evaluation.
 
 At a steady 0 V reference, the DAC command settles at its 0.65 V lower limit. Small GPA excitations at idle leave the DAC at that limit. A GPA measurement needs an operating point that lets the DAC command vary without clipping.
 
-`data.values` contains the reference [V], measured capacitor voltage [V], DAC command [V], estimated capacitor voltage [V], estimated inductor current [A], and zero, in that order. The [MATLAB design](matlab/rlc_ini.m) reproduces the gains used by the firmware.
+`data.values` contains the reference [V], measured capacitor voltage [V], DAC command [V], estimated capacitor voltage [V], estimated inductor current [A], and estimated input disturbance [V], in that order. The [MATLAB design](matlab/rlc_ini.m) reproduces the gains used by the firmware.
 
 ## RCRC reference architecture
 

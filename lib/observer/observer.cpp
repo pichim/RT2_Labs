@@ -32,10 +32,10 @@ void observer::init()
     m_x_hat.setZero();
 
     // Set the plant matrices and the observer gain H
-    m_A << -214.915f, 70921.986f, -30.303f, -787.879f;
-    m_B << 0.000f, 30.303f;
-    m_C << 1.000f, 0.000f;
-    m_H << 3565.171f, 1.257f;
+    m_A << -214.915f, 70921.986f, 0.000f, -30.303f, -787.879f, 30.303f, 0.000f, 0.000f, 0.000f;
+    m_B << 0.000f, 30.303f, 0.000f;
+    m_C << 1.000f, 0.000f, 0.000f;
+    m_H << 8133.136f, 269.244f, 13140.974f;
 }
 
 void observer::integrate_states()

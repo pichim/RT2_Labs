@@ -5,7 +5,7 @@
 
 #include "mbed.h"
 
-#define N 2      // number of states
+#define N 3      // number of states
 #define N_meas 1 // number of measurements
 
 using namespace Eigen;

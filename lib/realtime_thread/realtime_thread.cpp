@@ -42,7 +42,7 @@ void realtime_thread::loop()
 
     // Observer and estimated state vector
     observer obsv(m_Ts);
-    Matrix<float, 2, 1> x_hat(0.0f, 0.0f);
+    Matrix<float, N, 1> x_hat(0.0f, 0.0f, 0.0f);
 
     while (true) {
         ThisThread::flags_wait_any(m_ThreadFlag);
@@ -53,19 +53,19 @@ void realtime_thread::loop()
 
         const float y1 = m_IO_handler->read_ain1(); // capacitor voltage [V]
         x_hat = obsv.do_step(u, y1);
-        u = V * (w + exc) - K * x_hat;
+        u = V * (w + exc) - K * x_hat.block<2, 1>(0, 0);
         u = saturate(u, 1.65f - 1.0f, 1.65f + 1.0f);
 
         m_IO_handler->write_aout(u);   // write to analog output
 
         // Log the reference, measured inputs, control output and observer states
         myDataLogger.write_to_log(time,
-                                  w,        // 1: reference [V]
-                                  y1,       // 2: measured capacitor voltage [V]
-                                  u,        // 3: DAC command [V]
-                                  x_hat(0), // 4: estimated capacitor voltage [V]
-                                  x_hat(1), // 5: estimated inductor current [A]
-                                  0.0f);
+                                  w,         // 1: reference [V]
+                                  y1,        // 2: measured capacitor voltage [V]
+                                  u,         // 3: DAC command [V]
+                                  x_hat(0),  // 4: estimated capacitor voltage [V]
+                                  x_hat(1),  // 5: estimated inductor current [A]
+                                  x_hat(2)); // 6: estimated input disturbance [V]
         exc = myGPA.update(u, y1); // Compute the next excitation sample
     }
 }

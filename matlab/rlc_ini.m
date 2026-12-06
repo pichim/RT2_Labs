@@ -3,7 +3,6 @@ addpath app/
 %% Open Gui
 
 % run GPA_nucleo_UART_exported.m
-% Set Offset to 1.65 V to centre the reference waveform at 1.65 V.
 
 % You might want to use the following code later.
 
@@ -83,6 +82,42 @@ ylabel('Voltage (V)')
 legend('Setpoint', ...
     'Output 1 measured', ...
     'Output 1 estimated', ...
+    'Location', 'best')
+subplot(312)
+plot(data.time, data.values(:,5)), grid on
+ylabel('Current (A)')
+legend('Output 2 estimated', ...
+    'Location', 'best')
+subplot(313)
+plot(data.time, data.values(:,3)), grid on
+ylabel('Voltage (V)'), xlabel('Time (sec)')
+legend('Control Input measured', ...
+    'Location', 'best')
+
+%% Observer with input disturbance
+
+% The third state is a constant disturbance [V] added to the DAC voltage.
+Ae  = [A, B; 0, 0, 0];
+Be  = [B; 0];
+Cue = [Cu, 0];
+
+He = acker(Ae.', Cue.', 2.0 * [p_ol; p_ol(1)])'
+fprintf('m_A << %1.3ff, %1.3ff, %1.3ff, %1.3ff, %1.3ff, %1.3ff, %1.3ff, %1.3ff, %1.3ff;\n', ...
+    Ae(1,1), Ae(1,2), Ae(1,3), Ae(2,1), Ae(2,2), Ae(2,3), Ae(3,1), Ae(3,2), Ae(3,3));
+fprintf('m_B << %1.3ff, %1.3ff, %1.3ff;\n', Be(1), Be(2), Be(3));
+fprintf('m_C << %1.3ff, %1.3ff, %1.3ff;\n', Cue(1), Cue(2), Cue(3));
+fprintf('m_H << %1.3ff, %1.3ff, %1.3ff;\n', He(1), He(2), He(3));
+
+load data_01.mat % save data_01 data
+
+figure(3)
+subplot(311)
+plot(data.time, data.values(:,[1 2 4 6])), grid on
+ylabel('Voltage (V)')
+legend('Setpoint', ...
+    'Output 1 measured', ...
+    'Output 1 estimated', ...
+    'Disturbance input estimated', ...
     'Location', 'best')
 subplot(312)
 plot(data.time, data.values(:,5)), grid on
