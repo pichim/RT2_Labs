@@ -1,7 +1,11 @@
 #pragma once
 
 #include <Eigen/Dense>
+#include <chrono>
+#include <cstdint>
 
+#include "DataLogger.h"
+#include "GPA.h"
 #include "IIR_Filter.h"
 #include "IO_handler.h"
 #include "ThreadFlag.h"
