@@ -7,7 +7,6 @@ IO_handler::IO_handler()
     : m_a_out(PA_5)
     , m_a_in1(PA_6)
     , m_a_in2(PA_7)
-    , m_d_out(PC_8)
 {
     m_a_out.write(0.0f);
     m_lc_in.init(0.0f, 1.0f, -1.0f, 1.0f);
@@ -37,5 +36,3 @@ void IO_handler::write_aout(float output)
 }
 
 float IO_handler::get_set_value() const { return m_set_value.load(std::memory_order_relaxed); }
-
-void IO_handler::write_dout(bool val) { m_d_out = val; }

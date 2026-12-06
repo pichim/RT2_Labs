@@ -16,13 +16,11 @@ public:
     float read_ain2();      // read analog input 2
     void write_aout(float); // write analog output
     float get_set_value() const;
-    void write_dout(bool);
 
 private:
     AnalogOut m_a_out;
     AnalogIn m_a_in1;
     AnalogIn m_a_in2;
-    DigitalOut m_d_out;
     // Shared with the UART sender; each value is read independently
     std::atomic<float> m_set_value{0.0f};
     // --- P1, AUFGABE 1.6 & 1.7 ---
