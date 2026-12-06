@@ -12,13 +12,17 @@ The ADC reading and DAC command are in absolute volts. The stored DAC command st
 | Analog input 1 | `PB_0` (A3)       | RLC response for logging and GPA                 |
 | Ground         | `GND`             | Common ground between the Nucleo and RLC circuit |
 
-Use the shared [MATLAB app](matlab/app) at 115200 baud. `Out Cmd` and `AIn 1` show the DAC command and capacitor voltage in volts. `AIn 2` shows zero. Set **Offset** to 1.65 V to centre the reference waveform at 1.65 V. **Amp.** is the voltage swing from that offset.
+Use the [MATLAB app](matlab/app/GPA_nucleo_UART.mlapp) at 115200 baud. `Out Cmd` and `AIn 1` show the DAC command and capacitor voltage in volts. `AIn 2` shows zero. The app starts with a 20 Hz **Step Sequence**, a 1.65 V offset, and a 0.5 V amplitude.
 
-The capacitor voltage reference `w` is 0 V at startup and between GUI waveforms. The observer uses the measured capacitor voltage and previous DAC command to estimate capacitor voltage, inductor current, and an equivalent input-voltage disturbance. The first two estimates feed back into the controller. The disturbance estimate is logged for evaluation.
+The capacitor voltage reference `w` is 0 V at startup and between GUI waveforms. The observer uses the measured capacitor voltage and previous DAC command to estimate capacitor voltage, inductor current, and an equivalent input-voltage disturbance. The controller uses the first two estimates and the integral of the voltage tracking error. It clamps the integral to the DAC voltage range available after state feedback. The disturbance estimate is logged for evaluation.
 
 At a steady 0 V reference, the DAC command settles at its 0.65 V lower limit. Small GPA excitations at idle leave the DAC at that limit. A GPA measurement needs an operating point that lets the DAC command vary without clipping.
 
-`data.values` contains the reference [V], measured capacitor voltage [V], DAC command [V], estimated capacitor voltage [V], estimated inductor current [A], and estimated input disturbance [V], in that order. The [MATLAB design](matlab/rlc_ini.m) reproduces the gains used by the firmware.
+`data.values` contains the reference [V], measured capacitor voltage [V], DAC command [V], estimated capacitor voltage [V], estimated inductor current [A], and estimated input disturbance [V], in that order.
+
+Run [rlc_ini.m](matlab/rlc_ini.m) from the `matlab` directory to compute the gains and plot the recorded runs. `data_01.mat` shows state feedback with the disturbance observer. `data_02.mat` shows the same observer with integral control.
+
+Open [rlc_i_cntrl_sim.slx](matlab/rlc_i_cntrl_sim.slx) after running the script. The model uses a continuous integrator with fixed limits. The 10 kHz firmware recalculates the limits from the estimated states each sample.
 
 ## RCRC reference architecture
 

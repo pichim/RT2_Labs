@@ -33,12 +33,13 @@ void realtime_thread::loop()
     // Excitation for the frequency response measurement
     float exc(0.0f);
 
-    // State feedback gain and state vector
-    Matrix<float, 1, 2> K(-0.2043f, 67.4030f);
-    Matrix<float, 2, 1> x(0.0f, 0.0f);
-
-    // Reference feedforward gain
-    float V = 1.0788f;
+    // State feedback with integral action on the capacitor voltage error
+    Matrix<float, 1, 3> K(1.8011f, 117.6506f, -1642.6217f);
+    Matrix<float, 3, 1> x(0.0f, 0.0f, 0.0f);
+    float xi = 0.0f;
+    const float integral_gain = -K(2);
+    const float u_min = 1.65f - 1.0f;
+    const float u_max = 1.65f + 1.0f;
 
     // Observer and estimated state vector
     observer obsv(m_Ts);
@@ -49,12 +50,20 @@ void realtime_thread::loop()
         const float time = 1e-6f * (float)(duration_cast<microseconds>(m_Timer.elapsed_time()).count());
         // --------------------- THE LOOP ---------------------
 
-        float w = myDataLogger.get_set_value(time); // Normalized reference from the GUI
+        float w = myDataLogger.get_set_value(time); // capacitor voltage reference [V]
 
         const float y1 = m_IO_handler->read_ain1(); // capacitor voltage [V]
         x_hat = obsv.do_step(u, y1);
-        u = V * (w + exc) - K * x_hat.block<2, 1>(0, 0);
-        u = saturate(u, 1.65f - 1.0f, 1.65f + 1.0f);
+
+        const float err = w + exc - y1;
+        const float u_feedback = -K(0) * x_hat(0) - K(1) * x_hat(1);
+        // Clamp the integral to the DAC range left by the state feedback
+        xi = saturate(xi + m_Ts * err,
+                      (u_min - u_feedback) / integral_gain,
+                      (u_max - u_feedback) / integral_gain);
+        x << x_hat(0), x_hat(1), xi;
+        u = -K * x;
+        u = saturate(u, u_min, u_max);
 
         m_IO_handler->write_aout(u);   // write to analog output
 

@@ -94,9 +94,10 @@ ylabel('Voltage (V)'), xlabel('Time (sec)')
 legend('Control Input measured', ...
     'Location', 'best')
 
+
 %% Observer with input disturbance
 
-% The third state is a constant disturbance [V] added to the DAC voltage.
+% The third state is a constant disturbance [V] added to the DAC voltage
 Ae  = [A, B; 0, 0, 0];
 Be  = [B; 0];
 Cue = [Cu, 0];
@@ -111,6 +112,37 @@ fprintf('m_H << %1.3ff, %1.3ff, %1.3ff;\n', He(1), He(2), He(3));
 load data_01.mat % save data_01 data
 
 figure(3)
+subplot(311)
+plot(data.time, data.values(:,[1 2 4 6])), grid on
+ylabel('Voltage (V)')
+legend('Setpoint', ...
+    'Output 1 measured', ...
+    'Output 1 estimated', ...
+    'Disturbance input estimated', ...
+    'Location', 'best')
+subplot(312)
+plot(data.time, data.values(:,5)), grid on
+ylabel('Current (A)')
+legend('Output 2 estimated', ...
+    'Location', 'best')
+subplot(313)
+plot(data.time, data.values(:,3)), grid on
+ylabel('Voltage (V)'), xlabel('Time (sec)')
+legend('Control Input measured', ...
+    'Location', 'best')
+
+
+%% State space controller with integral action
+
+% The third state is the integral of the capacitor voltage error
+Ai = [A, zeros(2,1); -Cu, 0];
+Bi = [B; 0];
+Ki = acker(Ai, Bi, [p_ol; p_ol(1)])
+fprintf('Matrix<float, 1, 3> K(%1.4ff, %1.4ff, %1.4ff);\n', Ki(1), Ki(2), Ki(3));
+
+load data_02.mat % save data_02 data
+
+figure(4)
 subplot(311)
 plot(data.time, data.values(:,[1 2 4 6])), grid on
 ylabel('Voltage (V)')

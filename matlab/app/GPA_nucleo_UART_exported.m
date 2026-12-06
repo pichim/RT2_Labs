@@ -613,7 +613,7 @@ classdef GPA_nucleo_UART_exported < matlab.apps.AppBase
             app.FreqEditField = uieditfield(app.TimemeasuresPanel, 'numeric');
             app.FreqEditField.Limits = [0.1 100];
             app.FreqEditField.Position = [59 60 38 22];
-            app.FreqEditField.Value = 10;
+            app.FreqEditField.Value = 20;
 
             % Create OffsetEditFieldLabel
             app.OffsetEditFieldLabel = uilabel(app.TimemeasuresPanel);
@@ -625,6 +625,7 @@ classdef GPA_nucleo_UART_exported < matlab.apps.AppBase
             app.OffsetEditField = uieditfield(app.TimemeasuresPanel, 'numeric');
             app.OffsetEditField.Limits = [-1000 1000];
             app.OffsetEditField.Position = [60 33 38 22];
+            app.OffsetEditField.Value = 1.65;
 
             % Create DownsamplingEditFieldLabel
             app.DownsamplingEditFieldLabel = uilabel(app.TimemeasuresPanel);
