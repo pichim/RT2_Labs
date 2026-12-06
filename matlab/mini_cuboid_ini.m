@@ -7,7 +7,7 @@ addpath app/
 % You might want to use the following code later.
 
 % fprintf('Matrix<float, 1, 2> K2(%1.4ff, %1.4ff);\n', K2(1), K2(2));
-% fprintf('Matrix<float, 1, 2> K4(%1.4ff, %1.4ff, %1.4ff, %1.4ff);\n', K4(1), K4(2), K4(3), K4(4));
+% fprintf('Matrix<float, 1, 4> K4(%1.4ff, %1.4ff, %1.4ff, %1.4ff);\n', K4(1), K4(2), K4(3), K4(4));
 
 % Parameters
 % J1 = 7.66e-4;
@@ -160,7 +160,7 @@ K4 = place(A_, B_, 10*[-.707+.707i -.707-.707i -1 -.1]);
 
 Q = diag([1 0.01 0.01 10]);
 K4 =lqr(A_, B_, Q, 1e5)
-fprintf('Matrix<float, 1, 2> K4(%1.4ff, %1.4ff, %1.4ff, %1.4ff);\n', K4(1), K4(2), K4(3), K4(4));
+fprintf('Matrix<float, 1, 4> K4(%1.4ff, %1.4ff, %1.4ff, %1.4ff);\n', K4(1), K4(2), K4(3), K4(4));
 
 % % Seperate Integrator Feedback
 % Kx = K4(1:3);
