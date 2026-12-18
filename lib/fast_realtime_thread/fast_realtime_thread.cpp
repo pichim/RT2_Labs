@@ -24,7 +24,7 @@ fast_realtime_thread::fast_realtime_thread(IO_handler &io_handler, float Ts)
     m_notch_encoders[1].notchInit(680.0f, 0.6f, m_Ts);
     m_low_pass2_current_setpoint.lowPass2Init(500.0f, 0.9f, m_Ts);
 
-    // Current controller, matching matlab/inv_rot_pen_ini.m
+    // PI current controller with optional roll-off
     const float kp_i = 2.5f / CURRENT_SENSE_GAIN_CORRECTION;
     const float tn_i = 1.31e-3f / 4.12f; // motor inductance / winding resistance [s]
     const float ki_i = kp_i / tn_i;
@@ -42,7 +42,7 @@ fast_realtime_thread::fast_realtime_thread(IO_handler &io_handler, float Ts)
                       -SUPPLY_VOLTAGE + OFFSET_VOLTAGE,
                       SUPPLY_VOLTAGE - OFFSET_VOLTAGE);
 
-    // Differentiate at the fast rate and low-pass filter for the 500 Hz loop
+    // Differentiate at the fast rate and low-pass filter for the host controller
     const float Tf = 1.0f / (2.0f * M_PIf * 100.0f);
     const float f_down = 125.0f;
     const float d_down = 0.70710678f;

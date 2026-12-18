@@ -5,9 +5,3 @@
 .vscode/ipch
 .vscode/settings.json
 __pycache__
-*.asv
-*.slxc
-*_sldrt_win64/
-*.autosave
-*.rxw64
-slprj/

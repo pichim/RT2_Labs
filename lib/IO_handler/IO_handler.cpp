@@ -23,6 +23,9 @@ IO_handler::IO_handler()
     , m_rtt_do(PB_4, 0)
     , m_frtt_do(PB_5, 0)
 {
+    m_command_timer.start();
+    m_sample_timer.start();
+
     // B1 is active low on NUCLEO-F446RE; use the existing 20 ms debounce
     m_button.fall(callback(this, &IO_handler::button_pressed));
 
@@ -39,7 +42,7 @@ IO_handler::~IO_handler() {}
 
 void IO_handler::sample_hardware()
 {
-    // Only the fast real-time thread samples hardware; UART reads the cached values
+    // Only the fast real-time thread samples hardware and updates the encoder counters
     const float current = read_current();
     const float theta1 = read_encoder_motor();
     const float theta2 = read_encoder_pendulum();
@@ -51,7 +54,7 @@ void IO_handler::sample_hardware()
 
 float IO_handler::read_encoder_motor() { return m_encoder_motor.getAngleRad(); }
 
-// Positive encoder angle now matches the former Simulink output: remove both negations
+// Continuous pendulum angle in radians, zero at the reset position
 float IO_handler::read_encoder_pendulum() { return m_encoder_pendulum.getAngleRad(); }
 
 void IO_handler::reset_encoders()
@@ -70,9 +73,9 @@ float IO_handler::get_set_value() const { return m_pwm_val; }
 
 void IO_handler::set_enable_motor(bool en)
 {
-    // Prevent a stop interrupt between checking the latch and enabling the bridge
+    // A disable or stop takes precedence over a command already read by the fast loop
     CriticalSectionLock lock;
-    m_enable = en && !is_motor_stop_latched() ? 1 : 0;
+    m_enable = en && m_motor_command.enable && !is_motor_stop_latched() ? 1 : 0;
 }
 
 bool IO_handler::is_motor_stop_latched() const
@@ -84,6 +87,7 @@ void IO_handler::latch_motor_stop()
 {
     m_motor_stop_latched.store(true, std::memory_order_relaxed);
     m_enable = 0;
+    m_user_led = 0;
 }
 
 float IO_handler::read_current()
@@ -102,6 +106,7 @@ void IO_handler::publish_filtered_measurements(const FilteredMeasurements &measu
 {
     CriticalSectionLock lock;
     m_filtered_measurements = measurements;
+    m_sample_timer.reset();
 }
 
 void IO_handler::update()
@@ -123,12 +128,42 @@ float IO_handler::get_filtered_omega2() const { return m_student_measurements.om
 void IO_handler::set_motor_command(bool enable, float current_request)
 {
     CriticalSectionLock lock;
-    m_motor_command = {enable, current_request};
+    // Reject a late update or a first enable with stale feedback
+    if ((m_motor_command.enable && command_timed_out()) || (enable && sample_timed_out()))
+        latch_motor_stop();
+    m_motor_command = {enable && !is_motor_stop_latched(), current_request};
+    if (!m_motor_command.enable)
+        m_enable = 0; // disable immediately, even if the fast loop has stalled
+    m_command_timer.reset();
 }
 
-IO_handler::MotorCommand IO_handler::get_motor_command() const
+bool IO_handler::command_timed_out() const
+{
+    return m_command_timer.elapsed_time() >= 12ms; // fixed command timeout, independent of the host period
+}
+
+bool IO_handler::sample_timed_out() const
+{
+    return m_sample_timer.elapsed_time() >= 1ms; // ten nominal fast periods
+}
+
+void IO_handler::check_motor_timeout()
+{
+    // Called from the UART ticker interrupt, independent of both worker threads.
+    if (m_motor_command.enable && !is_motor_stop_latched() && (sample_timed_out() || command_timed_out()))
+        latch_motor_stop();
+}
+
+IO_handler::MotorCommand IO_handler::get_motor_command()
 {
     CriticalSectionLock lock;
+    // The fast loop checks expiry independently of UART progress.
+    if (is_motor_stop_latched())
+        return {false, 0.0f};
+    if (m_motor_command.enable && command_timed_out()) {
+        latch_motor_stop();
+        return {false, 0.0f};
+    }
     return m_motor_command;
 }
 
@@ -146,10 +181,16 @@ void IO_handler::set_user_led_on() { m_user_led_mode.store(UserLedMode::On, std:
 
 IO_handler::UserLedMode IO_handler::get_user_led_mode() const
 {
+    if (is_motor_stop_latched())
+        return UserLedMode::Off;
     return m_user_led_mode.load(std::memory_order_relaxed);
 }
 
-void IO_handler::write_user_led(bool on) { m_user_led = on ? 1 : 0; }
+void IO_handler::write_user_led(bool on)
+{
+    CriticalSectionLock lock;
+    m_user_led = on && !is_motor_stop_latched() ? 1 : 0;
+}
 
 bool IO_handler::get_and_reset_button_state()
 {

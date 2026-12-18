@@ -43,7 +43,7 @@ public:
     IO_handler();
     virtual ~IO_handler();
 
-    // Latch one filtered snapshot for the student loop and its getters
+    // Latch one filtered snapshot for the communication thread and its getters
     void update();
     float get_filtered_current() const;
     float get_filtered_theta1() const;
@@ -59,15 +59,18 @@ public:
     float get_set_value() const;
     void set_enable_motor(bool en);
     bool is_motor_stop_latched() const;
+    void latch_motor_stop();
+    bool command_timed_out() const;
+    void check_motor_timeout();
     float read_current();
     void set_dir(uint8_t d);
     void set_enable_rtt_do(bool en);
     void set_enable_frtt_do(bool en);
 
-    // Exchange complete records between the fast and student loops
+    // Exchange complete records between the fast and communication threads
     void publish_filtered_measurements(const FilteredMeasurements &measurements);
     void set_motor_command(bool enable, float current_request);
-    MotorCommand get_motor_command() const;
+    MotorCommand get_motor_command();
 
     // Cached telemetry; UART must not read/update the encoder counters itself
     float get_current() const;
@@ -88,14 +91,16 @@ private:
     DigitalOut m_user_led;
     volatile bool m_button_pressed = false;
     std::atomic<bool> m_motor_stop_latched{false};
-    // Shared with the UART sender; each value is read independently
+    // Raw measurements used by the fast thread
     std::atomic<float> m_current{0.0f}, m_theta1{0.0f}, m_theta2{0.0f};
     FilteredMeasurements m_filtered_measurements{}; // Zero pendulum angle is outside the upright capture band
-    FilteredMeasurements m_student_measurements{};  // Used only by the student loop
+    FilteredMeasurements m_student_measurements{};  // Used only by the communication thread
+    Timer m_command_timer;
+    Timer m_sample_timer;
     MotorCommand m_motor_command{false, 0.0f};
     std::atomic<UserLedMode> m_user_led_mode{UserLedMode::Off};
     void button_pressed();
-    void latch_motor_stop();
+    bool sample_timed_out() const;
 
     Encoder m_encoder_motor;    // Motor encoder
     Encoder m_encoder_pendulum; // Pendulum encoder
